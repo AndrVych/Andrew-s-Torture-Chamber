@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1a1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Torture Chamber">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-512.png">
+<title>Andrew's Torture Chamber</title>
+<style>
+:root{--gold:#d4a73c;--parch:#e8dcc0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0d0c0f;color:var(--parch);font-family:Georgia,'Times New Roman',serif}
+#app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative}
+.wallbg{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.6)),repeating-linear-gradient(0deg,transparent 0 38px,rgba(0,0,0,.5) 38px 41px),repeating-linear-gradient(90deg,transparent 0 78px,rgba(0,0,0,.35) 78px 81px),#4a484e}
+.screen{padding:18px 16px 50px;min-height:100vh;min-height:100dvh}
+.home{background:radial-gradient(ellipse at 50% 0%,rgba(212,167,60,.18),transparent 60%),linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.75)),repeating-linear-gradient(0deg,transparent 0 46px,rgba(0,0,0,.55) 46px 49px),repeating-linear-gradient(90deg,transparent 0 94px,rgba(0,0,0,.4) 94px 97px),#3d3b42}
+h1{font-family:'Palatino Linotype',Palatino,Georgia,serif;font-variant:small-caps;text-align:center;color:var(--gold);text-shadow:0 2px 0 #000,0 0 18px rgba(212,167,60,.35);font-size:31px;margin:6px 0 2px;letter-spacing:1px}
+h2{color:var(--gold);font-variant:small-caps;text-align:center}
+.crest{text-align:center;font-size:28px;letter-spacing:8px;margin-top:6px}
+.sub{text-align:center;font-size:14px;opacity:.8;margin-bottom:6px}
+.btn{display:block;width:100%;padding:14px;margin:10px 0;border:2px solid #6b5a2a;border-bottom-width:5px;border-radius:12px;background:#3b3a40;color:var(--parch);font:inherit;font-size:17px;cursor:pointer;text-align:center}
+.btn:active{transform:translateY(2px);border-bottom-width:3px}
+.btn.gold{background:#7a5c14;border-color:#caa23a}
+.btn.alt{background:#2a2a30;border-color:#555}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.chip{padding:6px 11px;border-radius:20px;border:1px solid #6b5a2a;background:#232226;color:var(--parch);font:inherit;font-size:14px}
+.chip.on{background:#7a5c14;border-color:var(--gold)}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #6b5a2a;background:#1d1c20;color:var(--parch);font:inherit;font-size:16px}
+textarea{min-height:90px}
+.room{position:relative;min-height:100vh;min-height:100dvh;padding:14px 44px 170px;transition:filter 1.6s;overflow:hidden}
+.room:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(0,0,0,.8));pointer-events:none}
+.room>*{position:relative}
+.room.dim{filter:brightness(.12) saturate(.3)}
+.chain,.torch{position:absolute}
+.chain{top:0;bottom:0;width:0;border-left:9px dotted #84848c;opacity:.65}
+.chain.l{left:14px}.chain.r{right:14px}
+.torch{top:70px;font-size:26px;animation:fl 1.6s infinite alternate}
+.torch.tl{left:6px}.torch.tr{right:6px}
+@keyframes fl{from{opacity:.55}to{opacity:1}}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.x{background:none;border:none;color:var(--parch);font-size:24px;padding:4px 8px}
+.bar{flex:1;height:14px;border-radius:8px;background:#1a191d;border:1px solid #555;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(#e8c25a,#b8892a);transition:width .4s}
+.hearts{font-size:14px;white-space:nowrap}
+.q{font-size:19px;margin:8px 0 12px;text-shadow:0 1px 0 #000}
+.card{background:rgba(20,19,23,.88);border:2px solid #6b5a2a;border-radius:12px;padding:14px;margin-bottom:14px;line-height:1.5;font-size:16px}
+.opt{display:block;width:100%;text-align:left;padding:13px;margin:9px 0;border:2px solid #555;border-bottom-width:5px;border-radius:12px;background:#2e2d33;color:var(--parch);font:inherit;font-size:16px}
+.opt.right{background:#1f4a2a;border-color:#4caf50}
+.opt.wrong{background:#531b20;border-color:#c0392b}
+.tok{display:inline-block;padding:1px 3px;border-radius:5px;cursor:pointer;border-bottom:1px dashed #777}
+.tok.sel{background:#7a5c14}
+.tok.miss{background:#531b20}
+.fb{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;padding:14px 16px 24px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:5}
+.fb:empty{display:none}
+.fb.good{background:#16341f;border-top:3px solid #4caf50}
+.fb.bad{background:#3a1519;border-top:3px solid #c0392b}
+.fm{font-size:15px;line-height:1.35;flex:1}
+.fbtn{display:flex;gap:8px;flex-direction:column}
+.fbtn .btn{margin:0;padding:10px 14px;font-size:15px;white-space:nowrap}
+.over{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0);transition:background 1.4s;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.over.on{background:rgba(0,0,0,.93)}
+.over .ot{font-size:34px;color:#b33;text-align:center;margin-bottom:24px;opacity:0;transition:opacity 1.4s .6s;font-variant:small-caps}
+.over.on .ot,.over.on .btn{opacity:1}
+.over .btn{width:260px;opacity:0;transition:opacity 1.4s 1s}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal>div{background:#2a292f;border:2px solid var(--gold);border-radius:14px;padding:18px;max-width:440px;width:100%;font-size:18px;line-height:1.45;text-align:center}
+.modal img{max-width:100%;border-radius:8px}
+details{background:rgba(20,19,23,.8);border:1px solid #5a4b24;border-radius:10px;margin:7px 0;padding:8px 12px}
+summary{cursor:pointer;font-size:16px}
+details p{line-height:1.5;font-size:15px}
+b{color:#f0d27a}
+mark{background:#7a5c14;color:#fff;padding:0 3px;border-radius:4px}
+.rc{font-size:14px;line-height:1.45;margin:8px 0;padding:8px;border-left:3px solid var(--gold);background:rgba(0,0,0,.35)}
+.small{font-size:13px;opacity:.75}
+</style></head>
+<body><div id="app"></div>
+<script>
+/* ===== DATA: {{right|false}} marks the key fact (used for lies and gaps) ===== */
+const BN={P:"English Phonetics",G:"English Grammar",S:"English Stylistics",H:"History of English",L:"English Lexicology"};
+const ORDER=["P","G","S","H","L"];
+const DATA=[
+["P","Allophones","variants or members of {{one and the same phoneme|different phonemes}}, which {{never occur|always occur}} in identical position, but are said to be in {{complementary|contrastive}} distribution. Example: [t] in get me (nasal plosion), little (lateral plosion), get the (dental), try (post-alveolar)."],
+["P","Dialects","varieties that are spoken by {{a socially limited number of people|the whole nation}} or that are characteristic of {{certain localities|all regions equally}}. A regional standard is {{a variety of a national standard|a separate language}}."],
+["P","Distinctive feature","something unique or different that sets someone or something apart from the rest. To find out whether a feature is distinctive we use the test of {{contrastive distribution|free variation}} – find {{contrastive minimal pairs|identical words}} where only a particular feature would lead to {{a change of meaning|no change of meaning}}. Distinctive features of vowels: tongue advancement (horizontal), tongue height (vertical), {{stability of articulation|length}}. Non-distinctive: length, degree of tenseness, position of the lips, character of the end. Distinctive features of consonants: active organ of speech, strength, manner of noise production and type of obstruction, position of the soft palate. Non-distinctive: {{place of obstruction|manner of noise production}}, work of the vocal cords."],
+["P","Distribution","the {{total sum of environments|number of speakers}} in which a segment can or can't occur. Each phoneme manifests itself in a certain pattern of distribution. Contrastive: allophones of {{different phonemes|one phoneme}} occur in identical positions and differentiate meaning: [bæd] / [bed]. Non-contrastive: complementary (allophones of one phoneme in {{mutually exclusive positions|identical positions}}) and free variation (allophones in {{the same position|different positions}}, realized differently without any change in meaning: did you [d]+[j] or [ʤ])."],
+["P","The phoneme","a {{minimal|maximal}} abstracted linguistic unit realized through {{allophones|morphemes}} in speech in the form of speech sounds {{distinguishing the meaning|carrying no meaning}} of morphemes and words."],
+["P","Phonetics","an {{independent|auxiliary}} branch of linguistics, the science of {{speech sounds|written signs}} as elements of language. Branches: special, general, descriptive (synchronically), historical (diachronically), comparative, theoretical, practical. {{Four|Two}} aspects of speech sounds: articulatory, acoustic, auditory, functional."],
+["P","Phonology","the branch of linguistics which deals with the {{functional|articulatory}} aspect of speech sound. Phonology states vocal features and investigates their function in the language. It sorts and classifies the material registered by {{phonetics|morphology}}. Phonology deals with {{the language|speech}}. Both phonetics and phonology study the same material (sounds) and are closely connected."],
+["P","Sentence stress","a {{greater|weaker}} prominence given to one or more words in a sensegroup in comparison with other words. It should not be confused with {{word stress|intonation}}, although sometimes they may coincide. It is distributed according to {{the situation and the verbal context|fixed rules only}}. If the nucleus of the communicative centre is shifted from {{the last notional word|the first word}} to some other, such stress is called {{logical|rhythmic}}. Emphatic stress implies {{an increase of the effort of expression|a decrease of the effort of expression}}."],
+["P","Syllable","the {{smallest|largest}} structural unit of speech (not a speech sound, though a syllable may consist of one sound only, e.g. air, ear). Three approaches: acoustic (sonority theory by {{Jespersen|Sweet}}, 'loudness' theory by Zhinkin); articulatory (expiratory theory by {{Sweet|Jespersen}}, muscular tension theory by {{Shcherba|Zhinkin}}: 'arc of tension'); functional (syllable division theory by {{F. de Saussure|Shcherba}}: implosion and explosion)."],
+["P","Word stress","greater prominence given to a syllable in comparison with other syllables in the word. It is achieved by: {{a greater force of articulation|vowel length only}}, a change in the pitch of the voice, the quality of sounds, the quantity of sounds. Types: dynamic, tonic, qualitative, quantitative. Stress can be fixed and free; Russian and English are languages of {{free|fixed}} word stress. Factors: recessive tendency (father, become), rhythmic tendency (pronunciation), {{retentive|recessive}} tendency (similar – similarity), semantic factor (farmhouse)."],
+["G","Adjective","a notional part of speech that denotes {{a property, quality or characteristic of a substance|an action or a state}}; it possesses the grammatical category of {{degrees of comparison|case}} (Positive, Comparative, Superlative) for {{qualitative|relative}} adjectives; functions: attribute (before a noun: a beautiful day), predicative (after a {{linking verb|noun}}: The day was beautiful), substantivized form (with the {{definite|indefinite}} article: the impossible)."],
+["G","Case","a grammatical category of a noun or pronoun indicating {{its relationship to other words in the sentence|its quantity}}. There are {{two|three}} cases in Modern English: the common case and the genitive case. The common case has {{a zero inflection|the inflection -'s}}: girl, men. The genitive case inflection is -'s: girl's, men's. Personal pronouns have two sets of forms: nominative (he, she) and {{objective|dative}} (him, her)."],
+["G","Elliptical (incomplete) sentences","sentences in which {{one or both principal members|only the object}} are missing but can be {{easily restored from the context|never restored}}. They are used in {{colloquial|scientific}} style, most commonly in {{dialogue|monologue}}. They enable the speaker to avoid repetition and focus attention on new material: Did somebody phone you? – Carol."],
+["G","Mood","a grammatical category of the {{verb|noun}} which expresses a speaker's attitude to what he is saying; it expresses {{modality|aspect}}, i.e. the relation of the action to reality from the speaker's point of view. Finite verbs have {{three|four}} moods: indicative, imperative, subjunctive. Non-finite verbs have {{no mood distinctions|all three moods}}."],
+["G","Nominative sentences","sentences which comprise {{only one central element|a subject and a predicate}} which can be identified {{neither with the subject nor with the predicate|with the subject}}. Their function is to {{state the existence|deny the existence}} of an object, a phenomenon. E.g.: London. Fog everywhere. Implacable November weather."],
+["G","Noun","a notional part of speech characterized by the lexico-grammatical meaning of {{substantivity (thingness)|quality}}, with {{case (common and genitive) and number|tense and aspect}} distinctions. Semantically proper or common; common nouns are {{countable, uncountable or collective|only countable}}. Functions: subject, object, predicative, attribute (in the {{genitive case|dative case}} or in N+N constructions: the doctor's bag, a car door), adverbial modifier (I walked home)."],
+["G","Verb","a notional part of speech that denotes {{an action, state, process or occurrence|a property of a substance}}; categories: person, number, tense (Present, Past, Future), aspect (Common/Progressive/Perfect/Perfect Progressive), voice ({{Active/Passive|Direct/Indirect}}), mood (Indicative, Imperative, Subjunctive I/II, Suppositional); syntactically it functions as {{the predicate|the subject}} (the core of the sentence: She runs); non-finite forms: {{Infinitive, Gerund, Participles I and II|Infinitive, Gerund and Supine}} (Swimming is fun; a broken window; He went to buy milk)."],
+["G","Phrase","a grammatical unit consisting of one or more words which is {{higher|lower}} in rank than word and lower in rank than clause: very well, a good book, him cross. Sentences comprise phrases of various degrees of complexity, ranging from {{a single word|only several words}} (eyes) to several words (a cosy sort of office)."],
+["G","Sentence","the {{largest|smallest}} grammatical unit consisting of phrases and of clauses, used as {{a means of communication|a means of naming}}. It is built up of words according to a definite {{syntactic|phonetic}} pattern and distinguished by a {{communicative|stylistic}} purpose. Communicatively: declarative, interrogative, imperative, exclamatory. Structurally: simple and composite (compound, complex)."],
+["H","Assibilation","the {{affricate|vowel}} development. By the {{9th|14th}} century the new palatal stops had developed into palato-alveolar affricates [tʃ, dʒ]. Part of this process is the change of [sk'] (always palatal) into {{[ʃ]|[k]}}. Examples: cild – child; ceaster – chester; brycʒ – brigge; scip – ship; scield – shield (no process in the {{North|South}})."],
+["H","Cognate lexical items","words that have {{a common etymological origin|the same meaning but different origins}}; often inherited from {{a shared parent language|borrowing}}; due to long separate development they have changed {{phonetically|not at all}}. Example: IE *kmtom → Germanic hundred, Romanic cent, ciento."],
+["H","Great consonant shift / Grimm's law","a systematic sound change (dates back to the {{II millennium BC|5th century AD}}) that affected the words of {{Germanic|Romance}} languages (compared with IE cognates), resulting in loss of aspiration, loss of voicedness and development of {{fricatives from plosives|plosives from fricatives}}. Took place in the prehistoric era, established in 1822, contains {{3|2}} acts. Act I: IE {{voiceless stops|voiced stops}} → Gmc voiceless fricatives (p→f, t→θ, k→h). Act II: IE voiced stops → Gmc {{voiceless stops|voiced fricatives}} (b→p, d→t, g→k). Act III: IE voiced aspirated stops → Gmc voiced stops {{without aspiration|with aspiration}} (bh→b, dh→d, gh→g). Exceptions: Verner's law."],
+["H","The Great Vowel Shift","a phonetic process that began in English in the middle of the {{14th|11th}} century and lasted up to the {{18th|16th}} century, consisting in the {{raising|lowering}} of all vowels that could be raised and in the {{diphthongization|monophthongization}} of the highest ones [i:], [u:]. [a:]→[ei] name; [e:]→[i:] meet; [i:]→{{[ai]|[ei]}} time; [o:]→[u:] moon; [ɔ:]→[ou] boat; [u:]→[au] how."],
+["H","I-umlaut / front mutation / palatal mutation","a historic phonetic process (late 6th century) during which the presence of {{[i] or [j]|[a] or [w]}} in {{the following syllable|the preceding syllable}} caused the mutation of the root vowel (back vowels {{front|become back}} or diphthongs rise). [a:]>[æ] *āniʒ > æniʒ; [o:]>[e:] *fōdian > fēdan; [u]>[y] *fulian > fyllan. In Modern English: old – elder, strong – strength, whole – heal, France – French. Mutated plurals: man – men, goose, mouse."],
+["H","Palatalization","the process by which the {{velar|labial}} consonant is {{fronted|backed}}. It took place in {{OE|ME}} and affected all the velar consonants [k, g, x] > [k', g', x']. It is a wide-spread feature of the Gmc languages. {{Scandinavian|Latin}} forms didn't show palatalization: doublets shirt (native, palatalized) – skirt (Scandinavian, unpalatalized)."],
+["H","Preterite-present verbs","verbs used to express the state of the subject as the result of its {{previous|future}} activity, which led to a grammatical peculiarity: their present tense corresponds to the {{past|present}} tense of strong verbs while their past is built with the help of {{the dental suffix|ablaut only}}. They have a change of vowel connected with ablaut (can – could)."],
+["H","Synthetic word order","a tendency to place the predicate-verb {{at the end of the clause|right after the subject}} while the subject remains {{at the front|at the end}}: S – O – P. Types of word order in OE: direct, inverted (indirect), synthetic."],
+["H","Stem-suffix","an element in the original {{tripartite|bipartite}} structure of IE nouns (root – stem-suffix – inflection: L homo – hominis) that allowed to group nouns by meaning and form different declensions, but later {{merged with the root or inflexion|became a prefix}}. Stem-suffixes could be vocalic (strong declension) and consonantal (n-stems, {{weak|strong}} declension). Plurals in -en go back to the OE weak declension with the stem-suffix {{-n-|-s-}} (children)."],
+["H","Strong verbs","a {{closed|open}} class of ancient verbs going back to PIE roots; known for morphological distinctions between the principal forms expressed with {{inner inflection|a dental suffix}} – alternation of vowels (ablaut, vowel gradation). All strong verbs fall into {{seven|five}} classes. The first five classes are based on {{qualitative|quantitative}} ablaut, Class VI on {{quantitative|qualitative}} ablaut, Class VII exhibits traces of {{reduplication|a dental suffix}}. Example: OE rīsan – rās – rison – risen."],
+["H","Weak verbs","a purely {{Germanic|Indo-European}} innovation in the system of verbs, a {{productive open|closed}} class, marked by {{a dental suffix|vowel alternation}} as a way of forming the past tense (most are derivatives from nouns and adjectives). Examples: tellan – tealde – teald; cepan – cepte – cept; deman – demde – demed."],
+["L","Abbreviation","a process of shortening the immediate constituents of a word or phrase up to their {{initial letters|final letters}}. It is one of the {{minor|major}} ways of word-building and is divided into {{acronyms and alphabetisms|clippings and blends}}."],
+["L","Acronym","an abbreviation that is read {{in accordance with the rules of orthoepy as though it were an ordinary word|letter by letter}}. Examples: NATO, UNESCO, laser."],
+["L","Affixation","the formation of new words with the help of {{derivational|inflectional}} morphemes (affixes: suffixes, prefixes, infixes). Affixes are characterised by: convertive power, the part of speech being created, etymology (native / borrowed), meaning, {{productivity|length}}, frequency of occurrence, connotational characteristics."],
+["L","Alphabetism","an abbreviation where letters keep their {{full alphabetic pronunciation|ordinary word pronunciation}}. Examples: BBC (the British Broadcasting Corporation), FBI (Federal Bureau of Investigation), MP (Member of Parliament)."],
+["L","Antonyms","a class of words grouped on the basis of semantic relations of {{opposition|similarity}}; words belonging to {{one part of speech|different parts of speech}} with contrasting meanings: hot – cold, to accept – to reject. Structurally: of the same root (to do – to undo) and of different roots (day – night). Semantically: {{contradictories|contraries}} (dead – alive), contraries / gradable (cold – hot), incompatibles (morning – afternoon)."],
+["L","Assimilation","a process of changing the {{borrowed|native}} word to follow the {{norms of the English language|norms of the source language}}. Borrowings are assimilated completely or partially. Partially assimilated: not assimilated semantically (shah, rajah); not assimilated {{grammatically|semantically}} (datum – data, phenomenon – phenomena); not assimilated phonetically (machine, camouflage); not assimilated graphically (ballet, cafe, cliche)."],
+["L","Blending / blends / fusions / portmanteau words","formation that combines {{two words|two affixes}} including the letters or sounds they have in common as a connecting element (slimnastics < slim + gymnastics). The process is also called {{telescoping|conversion}}. The first constituent is a stem whose {{final|initial}} part may be missing, and the second a stem of which the {{initial|final}} part is missing. Examples: Reaganomics, workaholic."],
+["L","Borrowed words / loan words / borrowings","words taken over from another language and {{modified according to the patterns of the receiving language|kept unchanged}}. A word borrowed long ago is practically indistinguishable from a native word without thorough etymological analysis (street, school, face). Borrowed words make up about {{85%|15%}} of Modern English vocabulary."],
+["L","Composition","making new words by combining {{2+ stems|affixes}} which exist in the language as {{free forms|bound forms}}; most typical for {{adjectives and nouns|verbs}}. Classification: means of composition (neutral / juxtaposition, morphological, syntactic); relations between components ({{coordinative, subordinate|synonymic, antonymic}}); type (compounds proper, derivational compounds); structure of ICs; endocentric / exocentric; degree of motivation (fully, partially motivated, idiomatic)."],
+["L","Compound words","words in which {{two or more stems|a root and an affix}} are fused together into a semantic and structural whole. Example: nightclub – a compound proper, consists of 2 simple stems connected through {{juxtaposition|an affix}}, the relations between the components are {{subordinate|coordinative}}; {{endocentric|exocentric}} compound."],
+["L","Compound derivatives (derivational compounds)","words constituted by {{two or more stem-morphemes (roots) modified by an affix|a single root and two affixes}}. Example: green-eyed – a compound derivative, consists of 2 simple stems and a suffix: green + eye(s) + -ed, connected through juxtaposition; old-maidish: (old + maid) + -ish."],
+["L","Conversion","producing a new word by changing the {{part-of-speech|phonemic}} characteristics of the word {{without changing|with changing}} its morphemic shape. It is highly productive and a particularly English way of word-building. Noun → verb models: action characteristic of the object (ape), {{instrumental use|deprivation}} (whip), acquisition or addition (fish), deprivation (dust), location (pocket)."],
+["L","Derived words (derivatives)","words in which the meaning of {{the root, the lexical nucleus|the affix}}, is modified by the {{potential meaning of affixes|inflections}}. Example: wisdom, clockwise."],
+["L","Homonyms","(Greek homoios – identical and onoma – name) words which are identical in {{sound and spelling, or at least in one of these aspects|meaning}}, but different in their meaning: bank (a shore) – bank (an institution). Full homonyms belong to {{the same part of speech|different parts of speech}} and {{coincide in all their forms|differ in one form}}: to blow (send out air) – to blow (produce flowers). Partial homonyms: {{homophones|homographs}} – tale and tail, knight and night; homographs – bow and bow, polish and Polish."],
+["L","Language of origin","the language to which the word may be {{ultimately traced|immediately borrowed from}}. e.g. table – source of borrowing: French, origin of borrowing: {{Latin|Greek}}; elephant – source of borrowing: French, origin: Egypt."],
+["L","Polysemy","the ability of a word to possess {{several meanings|only one meaning}} or lexicosemantic variants. Synchronically: main / primary / central and marginal / minor meanings; direct and figurative; abstract and concrete; general and special. {{Diachronically|Synchronically}}: primary and secondary meanings; etymological, archaic, obsolete, present-day. For modern linguists it is {{hard|easy}} to distinguish between polysemy and homonymy."],
+["L","Semantic change","any change in the {{meaning(s)|spelling}} of a word {{over the course of time|within one sentence}}."],
+["L","Semantic field","a large group of words of {{different parts of speech|one part of speech}} in which the underlying notion is broad enough to include almost all-embracing sections of vocabulary. The main feature of a semantic field is its {{national specifics|universality}}. E.g. cosmonaut (n), spacious (adj.), to orbit (v) belong to the semantic field of 'space'."],
+["L","Simple words (root-words)","words in which the {{root coincides with the stem|stem contains an affix}} in form. Example: wise / (to) wise."],
+["L","Source language","the language from which the word was {{immediately|ultimately}} borrowed. A word may be borrowed {{indirectly|only directly}}, not from the source language but through another language. e.g. table – source of borrowing: French (origin: Latin)."],
+["L","Synonymy","the kind of semantic relations that implies the {{coincidence|opposition}} in the {{essential|connotational}} meanings of linguistic elements, which usually preserve their differences in {{connotations and stylistic characteristics|denotative meaning}}."],
+["L","Synonyms","words of {{the same language|different languages}}; belong to {{the same part of speech|different parts of speech}}; possess one or more identical or nearly identical {{denotational|connotational}} meanings; interchangeable, at least in some contexts. They differ in morphemic shape, in phonemic shape, in shades of meaning, connotations, in style, idiomatic use. Synonymic dominant – the {{most general|most specific}} term potentially containing the specific features rendered by all the other members (leave – depart – quit – retire). Classification: stylistic, ideographic, ideographic-stylistic."],
+["S","Alliteration","the intentional repetition of similar {{consonant|vowel}} sounds in close succession, mostly at the {{beginning|end}} of successive words: The possessive instinct never stands still."],
+["S","Aposiopesis","an intentional {{stop before the logical end|repetition at the end}} of the sentence, often to express {{emotions|humour}}. E.g.: Get out. Or else… (a threat is meant). It is one of the stylistic devices based on the {{absence|repetition}} of elements."],
+["S","Epithet","an adjective or adjective phrase appropriately qualifying a {{subject (noun)|verb}} by naming a key or important characteristic of the subject. Semantic classification (Yu. Skrebnev): {{metaphorical|ironic}} (lazy road), {{metonymical|metaphorical}} (brainy fellow), ironic (our most punctual, for a constantly late person). Structural: preposition one-word (a nice way); {{postposition|preposition}} one-word (the eyes watchful); adverbial (immensely great); phrase (a go-to-hell look); inverted (a brute of a dog)."],
+["S","Graphons","the intentional violations of the {{graphical shape|meaning}} of a word (or word combination) used to reflect its {{authentic pronunciation|etymology}}."],
+["S","Hyperbole","an {{exaggerated|understated}} statement. It presents a deliberate distortion of proportions and is {{not meant to be taken literally|meant to be taken literally}}."],
+["S","Inversion","an independent stylistic device in which the {{direct|inverted}} word order is changed either completely so that the predicate precedes the subject, or partially so that the {{secondary sentence member|predicate}} precedes the subject-predicate pair. Partial inversion is more specifically called {{fronting|ellipsis}} in the English tradition. E.g.: In came Jack; Little chances Benny had; To the disco Hilda went. {{Full|Partial}} inversion: the whole predicate-verb is put before the subject (Near the door lay a bloodstained carpet). Two main cases: grammatical inversion (to construct certain types of sentences) and {{stylistic inversion|grammatical inversion}} (to make a certain word prominent)."],
+["S","Irony","using a word in a sense {{opposite to|similar to}} its usual meaning for a humorous effect or for emphasis; transference of names based on the {{direct contrast|similarity}} of two notions: the notion named and the notion meant: Oh, brilliantly done! There are two kinds of irony: {{irony proper and ironic context|irony and sarcasm}}."],
+["S","Meiosis","a stylistic device that implies saying {{less|more}} than one means; in understatement the size, shape, dimensions and characteristic features of an object are intentionally {{underestimated|exaggerated}}."],
+["S","Metaphor","transference of names based on {{similarity|contiguity}} between two objects, e.g. The trees are sentinels guarding the road. Genuine metaphors are {{unexpected, unpredictable|trite, predictable}}; trite metaphors have been used so often that they have lost the impact they once had (Her teeth are pearls); lexicalized metaphors (neck of a bottle) are {{not stylistically significant|the most expressive}}. Structural types: simple and sustained."],
+["S","Metonymy","(Gk 'name change') transference of names based on {{contiguity (nearness)|similarity}} of objects or phenomena, having common grounds of existence in reality. Examples: To win a lady's heart (love); The White House decided. Synecdoche is a kind of {{metonymy|metaphor}}: the name of {{a part stands for the whole or vice versa|one object is compared with another}}."],
+["S","Onomatopoeia / sound imitation / echoism","the naming of an action or thing by a more or less exact reproduction of {{a natural sound|a written symbol}} associated with it. {{Direct|Indirect}} onomatopoeia is found in words that only imitate natural sounds: cuckoo, buzz, meow. {{Indirect|Direct}} onomatopoeia is a combination of sounds making the sound of the utterance an echo of its sense (echo-writing): silken sad uncertain rustling of each purple curtain."],
+["S","Oxymoron","a combination of two semantically {{contradictory|synonymic}} notions that help to emphasise contradictory qualities simultaneously existing in the described phenomenon as a {{dialectical unity|logical error}}, e.g. 'low skyscraper', 'sweet sorrow'."],
+["S","Parallelism","a more or less complete identity of {{syntactical|phonetic}} structures of two or more {{contiguous|distant}} sentences: The cock is crowing, The stream is flowing, The small birds twitter, The lake doth glitter (Wordsworth). It is a syntactic device based on patterned repetition, often accompanied by lexical repetition: anaphora, epiphora, framing, anadiplosis (catch repetition); reversed parallelism / {{chiasmus|zeugma}} (I know the world and the world knows me)."],
+["S","Simile","imaginative comparison, an explicit statement of {{partial identity|full identity}} of two objects. Any comparison is marked formally: with conjunctions (like, than, as if, as though), verbal elements (resemble, remind), adjectival (similar to). {{Artistic simile|Logical comparison}} (She looks like a Gorgon) vs logical comparison (She looks like her mother)."],
+["S","Stylistics","a branch of modern linguistics devoted to the detailed analysis of {{literary style|phonetic laws}}, or of the linguistic choices made by speakers and writers in non-literary contexts. The stylistics of language analyses {{permanent or inherent|contextual}} stylistic properties of language elements, while the stylistics of speech studies properties which appear {{in a context (adherent)|outside any context}}. Branches: lexical, grammatical (morphological and syntactical), phonostylistics."],
+["S","Transposition","the usage of a {{linguistic unit|phoneme only}} in a meaning or function {{not inherent|inherent}} to it."],
+["S","Litotes","a specific variety of {{meiosis|hyperbole}}, expressing an idea by the {{negation of the opposite idea|direct statement}}: she is not unattractive."],
+["S","Double comparatives","adjectives with {{more than 1|exactly 1}} comparative marker (lesser)."],
+["S","Zeugma","use of a key word in the {{same grammatical but different semantic|different grammatical but same semantic}} relations to {{two or more adjacent words|only one word}} in the context; the semantic relations are often {{literal on the one hand and figurative on the other|purely literal}}."],
+["S","Pun (play on words)","involves words with {{similar or identical sounds but different meanings|different sounds and the same meaning}} (a joke based on the interplay of {{homonyms|antonyms}})."]
+];
+const TERMS=DATA.map((r,i)=>{const parts=r[2].split(/(\{\{.*?\}\})/).filter(x=>x!=='').map(p=>{const m=p.match(/^\{\{(.*?)\|(.*?)\}\}$/);return m?{r:m[1],w:m[2]}:{t:p}});return{id:i+1,b:r[0],name:r[1],parts,frags:parts.filter(p=>p.r!==undefined)}});
+const WF={'simple':[49],'derived':[43,33],'compound':[40,39],'compound derivative':[41],'blend':[37],'conversion':[42],'abbreviation':[31,32,34]};
+const PR=['Huzzah!','Well done, scholar!','Splendid!','By my quill!','Correct!'];
+
+/* ===== helpers ===== */
+const $=id=>document.getElementById(id),app=$('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let S;try{S=JSON.parse(localStorage.getItem('atc')||'null')}catch(e){}
+S=S||{st:{},texts:[],bank:'',block:'ALL'};
+const save=()=>{try{localStorage.setItem('atc',JSON.stringify(S))}catch(e){}};
+const st=id=>S.st[id]||{ok:0,bad:0};
+const rec=(id,ok)=>{const s=st(id);ok?s.ok++:s.bad++;S.st[id]=s;save()};
+const rightText=t=>t.parts.map(p=>p.t!==undefined?p.t:p.r).join('');
+const partsHtml=t=>t.parts.map(p=>p.t!==undefined?esc(p.t):'<b>'+esc(p.r)+'</b>').join('');
+function mask(t,txt){t.name.split('/').forEach(a=>{a=a.replace(/\(.*?\)/g,'').trim();if(!a)return;const base=a.replace(/s$/i,'');txt=txt.replace(new RegExp('\\b'+escRe(base)+'\\w*','gi'),'_____')});return txt}
+function ctx(t,k){let pre='',post='',i=-1,seen=false;t.parts.forEach(p=>{let s;if(p.t!==undefined)s=p.t;else{i++;if(i===k){seen=true;return}s=p.r}if(seen)post+=s;else pre+=s});
+ if(pre.length>90)pre='…'+pre.slice(-90).replace(/^\S*\s/,'');
+ if(post.length>70)post=post.slice(0,70).replace(/\s\S*$/,'')+'…';return{pre,post}}
+function blankText(t,k){let i=-1;return t.parts.map(p=>{if(p.t!==undefined)return p.t;i++;return i===k?'_____':p.r}).join('')}
+function falseParts(t,k){let i=-1;return t.parts.map(p=>{if(p.t!==undefined)return{t:p.t};i++;return i===k?{t:p.w,bad:1}:{t:p.r}})}
+function otherFrags(t,avoid){let same=[],all=[];TERMS.forEach(x=>{if(x===t)return;x.frags.forEach(f=>{if(avoid.includes(f.r))return;all.push(f.r);if(x.b===t.b)same.push(f.r)})});return shuffle(same.length>=2?same:all).slice(0,2)}
+const nrm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
+function same(a,b){const x=nrm(a),y=nrm(b);if(!x.length)return false;const n=x.filter(w=>y.includes(w)).length;return n/Math.max(x.length,y.length)>=.75}
+function sample(pool,n){const a=pool.map(t=>({t,w:(st(t.id).bad+1)/(st(t.id).ok+1)+.3}));const r=[];while(r.length<n&&a.length){let s=a.reduce((x,y)=>x+y.w,0),p=Math.random()*s,i=0;for(;i<a.length-1;i++){p-=a[i].w;if(p<=0)break}r.push(a.splice(i,1)[0].t)}return r}
+function modal(h){const d=document.createElement('div');d.className='modal';d.innerHTML='<div>'+h+'<button class="btn gold" onclick="this.closest(\'.modal\').remove()">OK</button></div>';document.body.appendChild(d)}
+
+/* ===== screens ===== */
+function home(){document.querySelectorAll('.over,.modal').forEach(e=>e.remove());G=null;
+ const m=TERMS.filter(t=>{const s=st(t.id);return s.ok>=3&&s.ok>s.bad}).length;
+ const chips=['ALL'].concat(ORDER).map(b=>'<button class="chip '+(S.block===b?'on':'')+'" onclick="setBlock(\''+b+'\')">'+(b==='ALL'?'All blocks':BN[b])+'</button>').join('');
+ app.innerHTML='<div class="screen home"><div class="crest">🦁 🌹 🛡️ 🌹 🦁</div><h1>Andrew’s Torture Chamber</h1><div class="sub">Basics of English Theory · '+m+'/'+TERMS.length+' terms mastered</div><div class="chips">'+chips+'</div>'+
+ '<button class="btn gold" onclick="startGame(\'trials\')">⚔️ Dungeon Trials (multiple choice)</button>'+
+ '<button class="btn gold" onclick="startGame(\'scribe\')">🪶 Scribe’s Desk (fix the lie · fill the gap)</button>'+
+ '<button class="btn gold" onclick="startGame(\'hunt\')">🔍 Word Hunt (my texts)</button>'+
+ '<button class="btn" onclick="codex()">📜 Codex (read the theory)</button>'+
+ '<button class="btn" onclick="library()">📚 Library (my texts &amp; word bank)</button>'+
+ '<button class="btn" onclick="settings()">⚙️ Settings</button></div>'}
+function setBlock(b){S.block=b;save();home()}
+function codex(){const h=ORDER.map(b=>'<h2>'+BN[b]+'</h2>'+TERMS.filter(t=>t.b===b).map(t=>'<details data-n="'+esc(t.name.toLowerCase())+'"><summary>'+t.id+'. '+esc(t.name)+'</summary><p>'+partsHtml(t)+'</p></details>').join('')).join('');
+ app.innerHTML='<div class="screen wallbg"><button class="btn alt" onclick="home()">← Back</button><h1>Codex</h1><input placeholder="Search a term…" oninput="var v=this.value.toLowerCase();document.querySelectorAll(\'details\').forEach(d=>d.style.display=d.dataset.n.indexOf(v)>-1?\'\':\'none\')">'+h+'<div class="small">Bold = key facts the exercises ask about.</div></div>'}
+function settings(){app.innerHTML='<div class="screen wallbg"><button class="btn alt" onclick="home()">← Back</button><h1>Settings</h1>'+
+ '<button class="btn" onclick="modal(\'Nope.\')">🆘 Help!</button>'+
+ '<button class="btn" onclick="modal(\'Seriously? You studied English for so long and still need the app to be in Russian? I’m disappointed.\')">🌐 Switch to Russian</button>'+
+ '<button class="btn" onclick="creator()">👑 Creator</button>'+
+ '<button class="btn alt" onclick="if(confirm(\'Erase all progress?\')){S.st={};save();home()}">Reset progress</button></div>'}
+function creator(){modal('<img src="creator.jpg" alt="" onerror="this.outerHTML=\'<p>(The picture has not been added yet.)</p>\'">')}
+function library(){app.innerHTML='<div class="screen wallbg"><button class="btn alt" onclick="home()">← Back</button><h1>Library</h1>'+
+ '<h2>My texts ('+S.texts.length+')</h2>'+S.texts.map((t,i)=>'<details><summary>'+esc(t.title)+' <button class="chip" onclick="delText('+i+')">delete</button></summary><p class="small">'+esc(t.text.slice(0,300))+'…</p></details>').join('')+
+ '<input id="tt" placeholder="Title"><textarea id="tx" placeholder="Paste a text here (English)…"></textarea><button class="btn gold" onclick="addText()">Add text</button>'+
+ '<h2>Word bank (optional)</h2><div class="small">One per line: word | type | note. Types: simple, derived, compound, compound derivative, blend, conversion, abbreviation. If a word is in the bank, Word Hunt picks it and checks your answer automatically.</div><textarea id="bk" placeholder="workaholic | blend | work + alcoholic">'+esc(S.bank)+'</textarea><button class="btn" onclick="S.bank=$(\'bk\').value;save();modal(\'Saved.\')">Save word bank</button></div>'}
+function addText(){const t=$('tt').value.trim()||'Untitled',x=$('tx').value.trim();if(x.length<30)return modal('Paste a longer text first.');S.texts.push({title:t,text:x});save();library()}
+function delText(i){S.texts.splice(i,1);save();library()}
+
+/* ===== game engine ===== */
+let G=null;
+function startGame(mode){const pool=TERMS.filter(t=>S.block==='ALL'||t.b===S.block);let q;
+ if(mode==='hunt'){q=makeHunt(5);if(!q.length)return modal('Add some English texts in the Library first.')}
+ else q=sample(pool,10).map(t=>({k:mode,id:t.id}));
+ G={mode,q,lives:5,done:0,miss:0,lock:0};next()}
+function frame(inner){G.lock=0;const pct=Math.round(100*G.done/Math.max(1,G.done+G.q.length));
+ app.innerHTML='<div class="room wallbg" id="room"><div class="chain l"></div><div class="chain r"></div><div class="torch tl">🕯️</div><div class="torch tr">🕯️</div><div class="top"><button class="x" onclick="quit()">✕</button><div class="bar"><i style="width:'+pct+'%"></i></div><div class="hearts">'+'❤️'.repeat(G.lives)+'🖤'.repeat(5-G.lives)+'</div></div><div class="qb">'+inner+'</div><div id="fb" class="fb"></div></div>';window.scrollTo(0,0)}
+function next(){if(!G.q.length)return win();const it=G.q[0];
+ if(it.k==='trials')qTrials(it);else if(it.k==='scribe')(Math.random()<.5?qFix:qFill)(it);else qHunt(it)}
+function resolve(ok,msg,id,alt){G.lock=1;if(id)rec(id,ok);const f=$('fb');f.className='fb '+(ok?'good':'bad');
+ f.innerHTML='<div class="fm"><b>'+(ok?pick(PR):'Not quite.')+'</b><div>'+msg+'</div></div><div class="fbtn">'+(alt?'<button class="btn alt" onclick="cont(true)">I was right</button>':'')+'<button class="btn gold" onclick="cont('+ok+')">Continue</button></div>'}
+function cont(ok){const it=G.q.shift();if(ok)G.done++;else{G.lives--;G.miss++;G.q.push(it)}if(G.lives<=0)return over();next()}
+function quit(){if(confirm('Leave this level?'))home()}
+function over(){const r=$('room');if(r)r.classList.add('dim');const f=$('fb');if(f)f.style.display='none';
+ const d=document.createElement('div');d.className='over';d.innerHTML='<div class="ot">Better luck next life!</div><button class="btn" onclick="home()">Back to the castle</button><button class="btn alt" onclick="var m=G.mode;document.querySelector(\'.over\').remove();startGame(m)">Try again</button>';
+ document.body.appendChild(d);setTimeout(()=>d.classList.add('on'),700)}
+function win(){app.innerHTML='<div class="screen wallbg" style="text-align:center"><div class="crest">👑</div><h1>Level cleared!</h1><p>Mistakes: '+G.miss+' · Hearts left: '+G.lives+'</p><button class="btn gold" onclick="startGame(G.mode)">Another level</button><button class="btn" onclick="home()">Back to the castle</button></div>'}
+
+/* ===== question types ===== */
+function mc(title,body,opts,id,info){G.cur={opts,id,info};frame('<div class="q">'+title+'</div><div class="card">'+body+'</div>'+opts.map((o,i)=>'<button class="opt" onclick="pickOpt('+i+')">'+esc(o.t)+'</button>').join(''))}
+function pickOpt(i){if(G.lock)return;const c=G.cur,o=c.opts[i];document.querySelectorAll('.opt').forEach((b,j)=>{if(c.opts[j].ok)b.classList.add('right');else if(j===i)b.classList.add('wrong')});resolve(!!o.ok,c.info,c.id)}
+function qTrials(it){const t=TERMS[it.id-1],type=rnd(3),k=rnd(t.frags.length),fr=t.frags[k];
+ if(type===0){const o=shuffle([t].concat(shuffle(TERMS.filter(x=>x.b===t.b&&x.id!==t.id)).slice(0,3))).map(x=>({t:x.name,ok:x===t}));
+  return mc('Which term is being defined?',esc(mask(t,rightText(t))),o,t.id,'It is <b>'+esc(t.name)+'</b>.')}
+ const c=ctx(t,k);
+ if(type===1){const o=shuffle([{t:c.pre+fr.r+c.post,ok:1},{t:c.pre+fr.w+c.post,ok:0}]);
+  return mc('Which statement about <b>'+esc(t.name)+'</b> is true?','Read carefully…',o,t.id,'True: <b>'+esc(fr.r)+'</b> (not “'+esc(fr.w)+'”).')}
+ const o=shuffle([fr.r,fr.w].concat(otherFrags(t,[fr.r,fr.w]))).map(x=>({t:x,ok:x===fr.r}));
+ mc('Complete the definition of <b>'+esc(t.name)+'</b>',esc(blankText(t,k)),o,t.id,'Answer: <b>'+esc(fr.r)+'</b>')}
+function qFix(it){const t=TERMS[it.id-1],k=rnd(t.frags.length),fr=t.frags[k],toks=[];
+ falseParts(t,k).forEach(p=>p.t.split(/(\s+)/).forEach(w=>{if(w==='')return;toks.push({w,bad:!!p.bad,sp:/^\s+$/.test(w)})}));
+ G.cur={t,toks,step:1,wrong:fr.w,right:fr.r};
+ frame('<div class="q">⚠️ This definition of <b>'+esc(t.name)+'</b> contains one false fact. Tap it.</div><div class="card">'+toks.map((x,i)=>x.sp?x.w:'<span class="tok" id="tk'+i+'" onclick="tapTok('+i+')">'+esc(x.w)+'</span>').join('')+'</div><div id="step2"></div>')}
+function tapTok(i){if(G.lock||G.cur.step!==1)return;const c=G.cur,t=c.toks[i];
+ const hl=()=>c.toks.forEach((x,j)=>{if(x.bad&&!x.sp)$('tk'+j).classList.add('sel')});
+ if(t.bad){c.step=2;hl();$('step2').innerHTML='<div class="q">Found it! What should it say instead of “<b>'+esc(c.wrong)+'</b>”?</div><input id="ans" autocomplete="off" onkeydown="if(event.key===\'Enter\')chkFix()"><button class="btn gold" onclick="chkFix()">Check</button>';$('ans').focus()}
+ else{$('tk'+i).classList.add('miss');hl();resolve(false,'The false part was “<b>'+esc(c.wrong)+'</b>”. It should be: <b>'+esc(c.right)+'</b>',c.t.id)}}
+function chkFix(){if(G.lock)return;const c=G.cur,ok=same($('ans').value,c.right);resolve(ok,ok?'Correct: <b>'+esc(c.right)+'</b>':'It should be: <b>'+esc(c.right)+'</b>',c.t.id,!ok)}
+function qFill(it){const t=TERMS[it.id-1],k=rnd(t.frags.length);G.cur={t,right:t.frags[k].r};
+ frame('<div class="q">Fill the gap in the definition of <b>'+esc(t.name)+'</b></div><div class="card">'+esc(blankText(t,k))+'</div><input id="ans" autocomplete="off" placeholder="Type the missing words" onkeydown="if(event.key===\'Enter\')chkFill()"><button class="btn gold" onclick="chkFill()">Check</button>')}
+function chkFill(){if(G.lock)return;const c=G.cur,ok=same($('ans').value,c.right);resolve(ok,'Answer: <b>'+esc(c.right)+'</b>',c.t.id,!ok)}
+
+/* ===== word hunt ===== */
+const STOP=new Set('about after again also because been before being between both could does during each from have into just like more most other over same some such than that their them then there these they this those through under very were what when where which while with would your'.split(' '));
+function getBank(){const m={};(S.bank||'').split('\n').forEach(l=>{const p=l.split('|').map(x=>x.trim());if(p[0]&&p[1])m[p[0].toLowerCase()]={type:p[1].toLowerCase(),note:p[2]||''}});return m}
+function cand(sent,bank){const ws=sent.match(/[A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z]/g)||[];let best=null;
+ ws.forEach((w,i)=>{const l=w.toLowerCase();if(STOP.has(l))return;let s=Math.random()*2;if(bank[l])s+=30;if(/-/.test(w))s+=6;s+=Math.min(w.length,12)*.8;
+  if(/(ness|ment|tion|less|ful|ish|ous|ity|ize|ise|able|wise|hood|ship)$/.test(l))s+=3;if(/^(un|re|dis|mis|over|out|under|anti|non)/.test(l)&&l.length>6)s+=2;
+  if(i>0&&/^[A-Z]/.test(w))s-=5;if(w.length<5&&!bank[l])s-=10;if(!best||s>best.s)best={w,s}});return best}
+function makeHunt(n){const bank=getBank();let all=[];
+ S.texts.forEach(tx=>{(tx.text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["'”’)]*/g)||[]).forEach(s=>{s=s.trim();const wc=s.split(' ').length;if(wc<6||wc>45)return;const c=cand(s,bank);if(c)all.push({k:'hunt',sent:s,word:c.w,s:c.s})})});
+ all.sort((a,b)=>b.s-a.s);return shuffle(all.slice(0,40)).slice(0,n)}
+function qHunt(it){const sent=esc(it.sent).replace(new RegExp('\\b'+escRe(esc(it.word))+'\\b'),m=>'<mark>'+m+'</mark>');G.cur={w:it.word};
+ const sel=(id,a)=>'<select id="'+id+'">'+a.map(x=>'<option>'+x+'</option>').join('')+'</select>';
+ frame('<div class="q">Analyse the word <b>'+esc(it.word)+'</b></div><div class="card">'+sent+'</div>'+
+ 'Part of speech'+sel('hp',['— choose —','noun','verb','adjective','adverb','other'])+
+ 'Word-formation / structure'+sel('hw',['— choose —'].concat(Object.keys(WF)))+
+ 'Origin'+sel('ho',['— choose —','native','borrowed'])+
+ '<textarea id="hn" placeholder="Your analysis: morphology, origin, stress, grammar, history, style…"></textarea><button class="btn gold" onclick="chkHunt()">Check</button><div id="rv"></div>')}
+function chkHunt(){if(G.lock)return;G.lock=1;const wf=$('hw').value,org=$('ho').value;let ids=(WF[wf]||[31,37,40,41,42,43,49]).slice();if(org==='borrowed')ids=ids.concat([38,36,45,50]);
+ $('rv').innerHTML='<h2>Theory</h2>'+ids.map(i=>'<div class="rc"><b>'+esc(TERMS[i-1].name)+'</b> – '+partsHtml(TERMS[i-1])+'</div>').join('')+'<div class="small">Also cover: part of speech &amp; function (Grammar) · stress (Phonetics) · OE/ME roots &amp; sound changes (History) · stylistic device in the sentence.</div>';
+ const b=getBank()[G.cur.w.toLowerCase()];
+ if(b){const ok=wf===b.type;resolve(ok,'Word bank: <b>'+esc(b.type)+'</b>. '+esc(b.note))}
+ else{const f=$('fb');f.className='fb good';f.innerHTML='<div class="fm">Compare your analysis with the theory above.</div><div class="fbtn"><button class="btn gold" onclick="cont(true)">I got it</button><button class="btn alt" onclick="cont(false)">I missed it</button></div>'}}
+
+/* ===== icon fallback + offline ===== */
+(function(){const im=new Image();im.onerror=()=>{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#4b4a50';x.fillRect(0,0,180,180);x.strokeStyle='#222';x.lineWidth=3;
+ for(let r=0;r<6;r++){x.beginPath();x.moveTo(0,r*30);x.lineTo(180,r*30);x.stroke();for(let v=(r%2)*30;v<180;v+=60){x.beginPath();x.moveTo(v,r*30);x.lineTo(v,r*30+30);x.stroke()}}
+ x.fillStyle='#0c0b0d';x.fillRect(45,35,90,110);x.strokeStyle='#9a9aa2';x.lineWidth=6;for(let v=60;v<=120;v+=20){x.beginPath();x.moveTo(v,35);x.lineTo(v,145);x.stroke()}for(let h=70;h<=120;h+=35){x.beginPath();x.moveTo(45,h);x.lineTo(135,h);x.stroke()}
+ x.strokeRect(45,35,90,110);const u=c.toDataURL('image/png');document.querySelectorAll('link[rel=apple-touch-icon],link[rel=icon]').forEach(l=>l.href=u)};im.src='icon-512.png'})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+home();
+</script></body></html>
